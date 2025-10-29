@@ -1046,6 +1046,11 @@ function saveAssignedPerson() {
     // Update localStorage
     localStorage.setItem("orgchart_positions", JSON.stringify(positionsData));
 
+    // Enable the download billets button since data has been modified
+    if (downloadBilletsBtn) {
+      downloadBilletsBtn.disabled = false;
+    }
+
     // Close modal and re-render
     closeModal("assignPersonModal");
     render();
@@ -1079,6 +1084,11 @@ function saveAssignedReplacement() {
 
     // Update localStorage
     localStorage.setItem("orgchart_positions", JSON.stringify(positionsData));
+
+    // Enable the download billets button since data has been modified
+    if (downloadBilletsBtn) {
+      downloadBilletsBtn.disabled = false;
+    }
 
     // Close modal and re-render
     closeModal("assignReplacementModal");
@@ -1131,6 +1141,11 @@ function savePosition() {
 
   // Save to localStorage
   localStorage.setItem("positions", JSON.stringify(positionsData));
+
+  // Enable the download billets button since data has changed
+  if (downloadBilletsBtn) {
+    downloadBilletsBtn.disabled = false;
+  }
 
   // Reset form and close modal
   resetPositionForm();
@@ -1188,6 +1203,11 @@ function savePerson() {
 
   // Save to localStorage
   localStorage.setItem("people", JSON.stringify(peopleData));
+
+  // Enable the download personnel button since data has changed
+  if (downloadPersonnelBtn) {
+    downloadPersonnelBtn.disabled = false;
+  }
 
   // Reset form and close modal
   resetPersonForm();
