@@ -385,7 +385,7 @@ function initializeChart() {
 
   // Set up event listeners now that DOM elements are available
   setupEventListeners();
-  setupModalListeners();
+  // Note: setupModalListeners() is now called in the main DOMContentLoaded to ensure it runs before data load
   populatePersonDropdowns();
 }
 
@@ -2999,6 +2999,329 @@ function render() {
   }
 }
 
+// ==================== STYLE CUSTOMIZER FUNCTIONS ====================
+
+// CSS variable definitions with user-friendly names and types
+const CSS_VARIABLES = {
+  "Box Properties": [
+    { key: "--billet-box-width", label: "Box Width", type: "range", min: 150, max: 400, unit: "px" },
+    { key: "--billet-box-height", label: "Box Height", type: "range", min: 60, max: 200, unit: "px" },
+    { key: "--billet-text-padding", label: "Text Padding", type: "range", min: 0, max: 20, unit: "px" },
+    { key: "--billet-connector-stroke", label: "Connector Stroke", type: "range", min: 1, max: 5, unit: "px" },
+  ],
+  "Text Styling": [
+    { key: "--billet-line-spacing", label: "Line Spacing", type: "range", min: 0.5, max: 3, step: 0.1, unit: "multiplier" },
+    { key: "--billet-text-color", label: "Title Text Color", type: "color" },
+    { key: "--billet-designator-color", label: "Designator Text Color", type: "color" },
+    { key: "--billet-person-font", label: "Person Font", type: "text" },
+    { key: "--billet-rank-font", label: "Rank Font", type: "text" },
+  ],
+  "Mismatch Styling": [
+    { key: "--billet-mismatch-color", label: "Mismatch Text Color", type: "color" },
+    { key: "--billet-mismatch-highlight", label: "Mismatch Highlight", type: "color" },
+    { key: "--billet-mismatch-highlight-padding-x", label: "Highlight Padding X", type: "range", min: 0, max: 10, unit: "px" },
+    { key: "--billet-mismatch-highlight-radius", label: "Highlight Border Radius", type: "range", min: 0, max: 10, unit: "px" },
+  ],
+  "Branch Colors": [
+    { key: "--billet-branch-army", label: "Army Color", type: "color" },
+    { key: "--billet-branch-navy", label: "Navy Color", type: "color" },
+    { key: "--billet-branch-marines", label: "Marines Color", type: "color" },
+    { key: "--billet-branch-airforce", label: "Air Force Color", type: "color" },
+    { key: "--billet-branch-coastguard", label: "Coast Guard Color", type: "color" },
+    { key: "--billet-branch-spaceforce", label: "Space Force Color", type: "color" },
+    { key: "--billet-branch-nationalguard", label: "National Guard Color", type: "color" },
+  ],
+  "Departure Warnings": [
+    { key: "--billet-departure-warning", label: "Warning Color (31-60 days)", type: "color" },
+    { key: "--billet-departure-urgent", label: "Urgent Color (≤30 days)", type: "color" },
+  ],
+  "Box Colors & Borders": [
+    { key: "--billet-bg-normal", label: "Background Color", type: "color" },
+    { key: "--billet-bg-hover", label: "Hover Background", type: "color" },
+    { key: "--billet-border-core", label: "Core Position Border", type: "color" },
+    { key: "--billet-border-augmentee", label: "Augmentee Border", type: "color" },
+    { key: "--billet-vacant-color", label: "Vacant Position Color", type: "color" },
+  ],
+  "Status Indicators": [
+    { key: "--billet-triangle-has-successor", label: "Has Successor Color", type: "color" },
+    { key: "--billet-triangle-no-successor", label: "No Successor Color", type: "color" },
+  ],
+  "Position Offsets": [
+    { key: "--billet-title-offset", label: "Title Y Offset", type: "range", min: -50, max: 10, unit: "px" },
+    { key: "--billet-rank-offset", label: "Rank Y Offset", type: "range", min: -20, max: 30, unit: "px" },
+    { key: "--billet-person-offset", label: "Person Y Offset", type: "range", min: -10, max: 50, unit: "px" },
+    { key: "--billet-departure-offset", label: "Departure Y Offset", type: "range", min: 0, max: 60, unit: "px" },
+    { key: "--billet-rank-x-offset", label: "Rank X Offset", type: "range", min: -50, max: 10, unit: "px" },
+    { key: "--billet-career-x-offset", label: "Career X Offset", type: "range", min: -10, max: 50, unit: "px" },
+  ],
+};
+
+// Get current CSS variable value
+function getCSSVariable(variableName) {
+  return getComputedStyle(document.documentElement).getPropertyValue(variableName).trim();
+}
+
+// Set CSS variable value
+function setCSSVariable(variableName, value) {
+  document.documentElement.style.setProperty(variableName, value);
+}
+
+// Generate customizer form HTML
+function generateCustomizerForm() {
+  let html = "";
+
+  for (const [section, variables] of Object.entries(CSS_VARIABLES)) {
+    html += `<div class="customizer-section">`;
+    html += `<div class="customizer-section-title">${section}</div>`;
+
+    for (const variable of variables) {
+      const currentValue = getCSSVariable(variable.key);
+      const id = `customizer-${variable.key}`;
+
+      html += `<div class="customizer-item">`;
+      html += `<div class="customizer-label">`;
+      html += `<span class="customizer-label-text">${variable.label}</span>`;
+      if (variable.unit) {
+        html += `<span class="customizer-label-description">${variable.unit}</span>`;
+      }
+      html += `</div>`;
+
+      if (variable.type === "color") {
+        html += `<div class="customizer-control color-input-wrapper">`;
+        html += `<input type="color" id="${id}" value="${currentValue.replace(/\s/g, '')}" data-var="${variable.key}">`;
+        html += `<span class="color-value" id="${id}-value">${currentValue}</span>`;
+        html += `</div>`;
+      } else if (variable.type === "range") {
+        const numValue = parseFloat(currentValue);
+        const step = variable.step || 1;
+        html += `<div class="customizer-control">`;
+        html += `<input type="range" id="${id}" min="${variable.min}" max="${variable.max}" step="${step}" value="${numValue}" data-var="${variable.key}">`;
+        html += `<span class="range-value" id="${id}-value">${numValue}</span>`;
+        html += `</div>`;
+      } else if (variable.type === "text") {
+        html += `<div class="customizer-control">`;
+        html += `<input type="text" id="${id}" class="customizer-text-input" value="${currentValue}" data-var="${variable.key}">`;
+        html += `</div>`;
+      }
+
+      html += `</div>`;
+    }
+
+    html += `</div>`;
+  }
+
+  return html;
+}
+
+// Initialize style customizer
+function initializeStyleCustomizer() {
+  const customizeBtn = document.getElementById("customizeThemeBtn");
+  const customizeFormContainer = document.getElementById("customizeFormContainer");
+
+  if (!customizeBtn || !customizeFormContainer) return;
+
+  // Generate form on first open
+  let formGenerated = false;
+
+  customizeBtn.addEventListener("click", () => {
+    if (!formGenerated) {
+      customizeFormContainer.innerHTML = generateCustomizerForm();
+      attachCustomizerEventListeners();
+      formGenerated = true;
+      loadCustomizationsFromStorage();
+    }
+    openModal("styleCustomizerModal");
+  });
+}
+
+// Attach event listeners to customizer inputs
+function attachCustomizerEventListeners() {
+  // Color inputs
+  document.querySelectorAll('input[type="color"][data-var]').forEach(input => {
+    input.addEventListener("input", (e) => {
+      const varName = e.target.dataset.var;
+      const value = e.target.value;
+      setCSSVariable(varName, value);
+
+      // Update value display
+      const valueDisplay = document.getElementById(`${e.target.id}-value`);
+      if (valueDisplay) {
+        valueDisplay.textContent = value.toUpperCase();
+      }
+
+      // Save to localStorage
+      saveCustomizationsToStorage();
+
+      // Re-render if chart is loaded
+      if (canvas && ctx && positionsData.length > 0 && peopleData.length > 0) {
+        render();
+      }
+    });
+  });
+
+  // Range inputs
+  document.querySelectorAll('input[type="range"][data-var]').forEach(input => {
+    input.addEventListener("input", (e) => {
+      const varName = e.target.dataset.var;
+      const value = e.target.value;
+      setCSSVariable(varName, value);
+
+      // Update value display
+      const valueDisplay = document.getElementById(`${e.target.id}-value`);
+      if (valueDisplay) {
+        valueDisplay.textContent = value;
+      }
+
+      // Save to localStorage
+      saveCustomizationsToStorage();
+
+      // Re-render if chart is loaded
+      if (canvas && ctx && positionsData.length > 0 && peopleData.length > 0) {
+        render();
+      }
+    });
+  });
+
+  // Text inputs
+  document.querySelectorAll('input[type="text"].customizer-text-input[data-var]').forEach(input => {
+    input.addEventListener("change", (e) => {
+      const varName = e.target.dataset.var;
+      const value = e.target.value;
+      setCSSVariable(varName, value);
+
+      // Save to localStorage
+      saveCustomizationsToStorage();
+
+      // Re-render if chart is loaded
+      if (canvas && ctx && positionsData.length > 0 && peopleData.length > 0) {
+        render();
+      }
+    });
+  });
+}
+
+// Save customizations to localStorage
+function saveCustomizationsToStorage() {
+  const customizations = {};
+
+  document.querySelectorAll('[data-var]').forEach(input => {
+    const varName = input.dataset.var;
+    const value = input.type === "color" ? input.value : input.value;
+    customizations[varName] = value;
+  });
+
+  localStorage.setItem("orgchart_theme_customizations", JSON.stringify(customizations));
+}
+
+// Load customizations from localStorage
+function loadCustomizationsFromStorage() {
+  const stored = localStorage.getItem("orgchart_theme_customizations");
+
+  if (!stored) return;
+
+  try {
+    const customizations = JSON.parse(stored);
+
+    for (const [varName, value] of Object.entries(customizations)) {
+      setCSSVariable(varName, value);
+
+      // Update input values
+      const input = document.querySelector(`[data-var="${varName}"]`);
+      if (input) {
+        input.value = value;
+
+        // Update value display
+        const valueDisplay = document.getElementById(`${input.id}-value`);
+        if (valueDisplay) {
+          if (input.type === "color") {
+            valueDisplay.textContent = value.toUpperCase();
+          } else {
+            valueDisplay.textContent = value;
+          }
+        }
+      }
+    }
+  } catch (err) {
+    console.error("Error loading customizations from storage:", err);
+  }
+}
+
+// Reset theme to defaults
+function resetThemeToDefaults() {
+  if (!confirm("Reset all theme customizations to defaults?")) return;
+
+  // Reset CSS variables to their defaults
+  const defaults = {
+    "--billet-box-width": "220",
+    "--billet-box-height": "120",
+    "--billet-text-padding": "5",
+    "--billet-connector-stroke": "2",
+    "--billet-line-spacing": "1.5",
+    "--billet-text-color": "#000",
+    "--billet-title-font": "bold 18px Arial",
+    "--billet-designator-font": "13px Arial",
+    "--billet-designator-color": "#000",
+    "--billet-mismatch-font": "bold",
+    "--billet-mismatch-color": "#000000",
+    "--billet-mismatch-highlight": "rgba(189, 255, 48, 0.806)",
+    "--billet-mismatch-highlight-padding-x": "4",
+    "--billet-mismatch-highlight-padding-y": "2",
+    "--billet-mismatch-highlight-radius": "3",
+    "--billet-rank-font": "15px Arial",
+    "--billet-person-font": "bold 15px Arial",
+    "--billet-branch-army": "#2d5016",
+    "--billet-branch-marines": "#8b0000",
+    "--billet-branch-navy": "#003366",
+    "--billet-branch-airforce": "#239fb1",
+    "--billet-branch-coastguard": "#c41e3a",
+    "--billet-branch-spaceforce": "#742fa9",
+    "--billet-branch-nationalguard": "#556b2f",
+    "--billet-departure-normal": "#000",
+    "--billet-departure-font": "14px Arial",
+    "--billet-departure-warning": "#fab52c",
+    "--billet-departure-warning-font": "bold",
+    "--billet-departure-urgent": "#ff0000",
+    "--billet-departure-urgent-font": "bold",
+    "--billet-vacant-font": "bold 18px Arial",
+    "--billet-vacant-color": "#ff0000",
+    "--billet-bg-normal": "#ffffff",
+    "--billet-bg-hover": "#f2f1f1",
+    "--billet-border-core": "#000000",
+    "--billet-border-augmentee": "#dbc609",
+    "--billet-shadow-color": "rgba(0, 0, 0, 0.5)",
+    "--billet-triangle-has-successor": "#03d203",
+    "--billet-triangle-no-successor": "#ff9500",
+    "--billet-title-offset": "-16",
+    "--billet-rank-offset": "-2",
+    "--billet-person-offset": "15",
+    "--billet-departure-offset": "30",
+    "--billet-rank-x-offset": "-35",
+    "--billet-career-x-offset": "30",
+  };
+
+  // Apply defaults
+  for (const [varName, value] of Object.entries(defaults)) {
+    setCSSVariable(varName, value);
+  }
+
+  // Clear localStorage
+  localStorage.removeItem("orgchart_theme_customizations");
+
+  // Regenerate form
+  const customizeFormContainer = document.getElementById("customizeFormContainer");
+  if (customizeFormContainer) {
+    customizeFormContainer.innerHTML = generateCustomizerForm();
+    attachCustomizerEventListeners();
+  }
+
+  // Re-render if chart is loaded
+  if (canvas && ctx && positionsData.length > 0 && peopleData.length > 0) {
+    render();
+  }
+
+  showSuccess("Theme reset to defaults");
+}
+
 window.addEventListener("DOMContentLoaded", () => {
   // Get dropzone elements
   positionsDropzone = document.getElementById("positionsDropzone");
@@ -3079,6 +3402,32 @@ window.addEventListener("DOMContentLoaded", () => {
   setupDropzone(positionsDropzone, "positions");
   setupDropzone(peopleDropzone, "people");
 
+  // Set up modal listeners (help button, etc.) even before data is loaded
+  setupModalListeners();
+
   // Try to load from localStorage
   loadData();
+
+  // Initialize style customizer
+  initializeStyleCustomizer();
+
+  // Load theme customizations from localStorage on page load
+  loadCustomizationsFromStorageOnPageLoad();
 });
+
+// Load customizations from localStorage on page load (without modal)
+function loadCustomizationsFromStorageOnPageLoad() {
+  const stored = localStorage.getItem("orgchart_theme_customizations");
+
+  if (!stored) return;
+
+  try {
+    const customizations = JSON.parse(stored);
+
+    for (const [varName, value] of Object.entries(customizations)) {
+      setCSSVariable(varName, value);
+    }
+  } catch (err) {
+    console.error("Error loading theme customizations on page load:", err);
+  }
+}

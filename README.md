@@ -6,8 +6,10 @@ An interactive, browser-based visualization tool for creating and managing organ
 
 ## Overview
 
-The **Org Chart Generator** is a web application that transforms JSON data into dynamic organizational charts.
-It’s designed for military or corporate structures and includes features for succession planning, personnel management, and real-time visualization.
+The **Org Chart Generator** is a pure, browser-based visualization tool that transforms JSON data into dynamic organizational charts.
+It's designed for military or corporate structures and includes features for succession planning, personnel management, and real-time visualization.
+
+**Key Advantage:** Runs entirely in any modern browser with **no additional addons, libraries, plugins, or system dependencies required**. No databases, external services, or system interconnections needed — just open and use.
 
 ---
 
@@ -46,7 +48,9 @@ It’s designed for military or corporate structures and includes features for s
 
 ### Installation
 
-No build or dependencies required – it’s a standalone web app.
+**No build process, no dependencies, no installation required** – it's a pure standalone web application.
+
+All processing happens in your browser. No server, databases, or external services are needed.
 
 ```bash
 # Clone the repository
@@ -54,11 +58,22 @@ git clone https://github.com/yourusername/org-chart-generator.git
 cd org-chart-generator
 ```
 
-Open directly in your browser:
+Open directly in your browser (any of these methods work):
 
 ```bash
+# macOS
 open index.html
+
+# Windows (File Explorer)
+# Double-click index.html
+
+# Linux
+xdg-open index.html
+
+# Or simply drag index.html into your browser window
 ```
+
+The application is fully self-contained in three files: `index.html`, `styles.css`, and `scripts.js`.
 
 ---
 
@@ -201,10 +216,13 @@ Create two JSON files.
 
 ## Technologies
 
-* **Frontend:** HTML5, CSS3, JavaScript (ES6+)
-* **Rendering:** HTML5 Canvas API
-* **Data Format:** JSON
+* **Frontend:** HTML5, CSS3, JavaScript (ES6+) — **No external libraries or frameworks**
+* **Rendering:** HTML5 Canvas API (native browser feature)
+* **Data Format:** JSON (native browser support)
+* **Data Storage:** Browser localStorage only — no databases or external services
 * **Compatibility:** Chrome, Firefox, Safari, Edge (modern versions)
+
+**Zero Dependencies:** This application uses only native browser APIs and requires no npm packages, build tools, or external libraries.
 
 ---
 
