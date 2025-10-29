@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Org Chart Generator</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+
+<body>
+    <div class="container">
+        <div class="header-with-help">
+            <h1>Org Chart Generator</h1>
+            <button class="info-icon-btn" title="Learn how to use this application" id="help-btn">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                </svg>
+            </button>
+        </div>
+
+        <div class="error" id="errorMsg" style="display:none;"></div>
+        <div class="success" id="successMsg" style="display:none;"></div>
+
+        <div class="dropzone-container" id="dropzoneContainer">
+            <div class="dropzone" id="positionsDropzone">
+                <div class="dropzone-content">
+                    <div class="dropzone-icon">📄</div>
+                    <div class="dropzone-title">Billets</div>
+                    <div class="dropzone-instructions">Drag and drop billet descriptions<br>(JSON format)</br></div>
+                    <div class="dropzone-status" id="positionsStatus"></div>
+                </div>
+            </div>
+            <div class="dropzone" id="peopleDropzone">
+                <div class="dropzone-content">
+                    <div class="dropzone-icon">👥</div>
+                    <div class="dropzone-title">Personnel</div>
+                    <div class="dropzone-instructions">Drag and drop personnel list<br>(JSON format)</br></div>
+                    <div class="dropzone-status" id="peopleStatus"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <div class="controls-left">
+                <div class="control-group">
+                    <label for="levelsSelect">Display Levels:</label>
+                    <div class="number-input-control">
+                        <input type="number" id="levelsInput" value="3" min="1" max="6" aria-live="polite">
+                    </div>
+                </div>
+                <button id="downloadBtn" disabled>Download PNG</button>
+                <button id="showUploadBtn">Replace Data Files</button>
+            </div>
+
+            <div class="controls-right">
+                <div class="button-grid">
+                    <button id="downloadBilletsBtn" disabled>Download Billets</button>
+                    <button id="downloadPersonnelBtn" disabled>Download Personnel</button>
+                    <button id="addPositionBtn" disabled>Add Billet</button>
+                    <button id="addPersonBtn" disabled>Add Person</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="status">Ready</div>
+
+        <!-- Legend -->
+        <div class="legend-container">
+            <div class="legend-header" id="legendToggle">
+                <span class="legend-title">Chart Legend</span>
+                <span class="legend-toggle-icon">▼</span>
+            </div>
+            <div class="legend-content" id="legendContent">
+                <div class="legend-section">
+                    <h3>Branch Colors (Person Names)</h3>
+                    <div class="legend-grid">
+                        <div class="legend-item">
+                            <span class="legend-color-box" style="background-color: var(--billet-branch-army);"></span>
+                            <span>Army</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color-box" style="background-color: var(--billet-branch-navy);"></span>
+                            <span>Navy</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color-box"
+                                style="background-color: var(--billet-branch-marines);"></span>
+                            <span>Marine Corps</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color-box"
+                                style="background-color: var(--billet-branch-airforce);"></span>
+                            <span>Air Force</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color-box"
+                                style="background-color: var(--billet-branch-coastguard);"></span>
+                            <span>Coast Guard</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-color-box"
+                                style="background-color: var(--billet-branch-spaceforce);"></span>
+                            <span>Space Force</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="legend-section">
+                    <h3>Border Types</h3>
+                    <div class="legend-grid">
+                        <div class="legend-item">
+                            <span class="legend-border-box" style="border-color: var(--billet-border-core);"></span>
+                            <span>Core Position</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-border-box"
+                                style="border-color: var(--billet-border-augmentee);"></span>
+                            <span>Augmentee Position</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="legend-section">
+                    <h3>Status Indicators</h3>
+                    <div class="legend-grid">
+                        <div class="legend-item">
+                            <span class="legend-highlight-box">E5</span>
+                            <span>Rank/Career Mismatch</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-text"
+                                style="color: var(--billet-vacant-color); font-weight: bold;">VACANT</span>
+                            <span>Unfilled Position</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-triangle"
+                                style="background-color: var(--billet-triangle-has-successor);"></span>
+                            <span>Replacement Assigned</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-triangle"
+                                style="background-color: var(--billet-triangle-no-successor);"></span>
+                            <span>No Replacement</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="legend-section">
+                    <h3>Departure Warnings</h3>
+                    <div class="legend-grid">
+                        <div class="legend-item">
+                            <span class="legend-text"
+                                style="color: var(--billet-departure-warning); font-weight: bold;">31-60 days</span>
+                            <span>Warning (Orange)</span>
+                        </div>
+                        <div class="legend-item">
+                            <span class="legend-text"
+                                style="color: var(--billet-departure-urgent); font-weight: bold;">≤30 days</span>
+                            <span>Urgent (Red)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="chart-wrapper">
+            <canvas id="chartCanvas"></canvas>
+        </div>
+    </div>
+
+    <!-- Context Menu -->
+    <div id="contextMenu" class="context-menu" style="display: none;">
+        <div class="context-menu-item" id="contextMenuRefocus">Draw from here...</div>
+        <div class="context-menu-item" id="contextMenuReset">Reset View</div>
+        <div class="context-menu-item context-menu-separator"></div>
+        <div class="context-menu-item" id="contextMenuAddChild">Add Child Billet</div>
+        <div class="context-menu-item" id="contextMenuAssignPerson">Assign Person</div>
+        <div class="context-menu-item" id="contextMenuAssignReplacement">Assign Replacement</div>
+    </div>
+
+    <!-- Add Position Modal -->
+    <div class="modal-overlay" id="addPositionModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Billet</h2>
+                <button class="close-modal" onclick="closeModal('addPositionModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Position ID</label>
+                        <input type="text" class="form-input" id="posId" placeholder="e.g., pos-041">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Position Name</label>
+                        <input type="text" class="form-input" id="posName" placeholder="Position title">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Rank</label>
+                        <select class="form-select" id="posRank">
+                            <option value="">Select Rank</option>
+                            <option value="E1">E1</option>
+                            <option value="E2">E2</option>
+                            <option value="E3">E3</option>
+                            <option value="E4">E4</option>
+                            <option value="E5">E5</option>
+                            <option value="E6">E6</option>
+                            <option value="E7">E7</option>
+                            <option value="E8">E8</option>
+                            <option value="E9">E9</option>
+                            <option value="WO1">WO1</option>
+                            <option value="CWO2">CWO2</option>
+                            <option value="CWO3">CWO3</option>
+                            <option value="CWO4">CWO4</option>
+                            <option value="CWO5">CWO5</option>
+                            <option value="O1">O1</option>
+                            <option value="O2">O2</option>
+                            <option value="O3">O3</option>
+                            <option value="O4">O4</option>
+                            <option value="O5">O5</option>
+                            <option value="O6">O6</option>
+                            <option value="O7">O7</option>
+                            <option value="O8">O8</option>
+                            <option value="O9">O9</option>
+                            <option value="O10">O10</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Career Designation</label>
+                        <input type="text" class="form-input" id="posCareerId" placeholder="e.g., 01A">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Branch</label>
+                        <select class="form-select" id="posBranch">
+                            <option value="">Select Branch</option>
+                            <option value="Army">Army</option>
+                            <option value="Navy">Navy</option>
+                            <option value="Marine Corps">Marine Corps</option>
+                            <option value="Air Force">Air Force</option>
+                            <option value="Coast Guard">Coast Guard</option>
+                            <option value="Space Force">Space Force</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Supervisor</label>
+                        <select class="form-select" id="posSupervisor">
+                            <option value="">None (Top Level)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Section</label>
+                        <input type="text" class="form-input" id="posSection" placeholder="e.g., Command">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Position Type</label>
+                        <select class="form-select" id="posCoreAugmentee">
+                            <option value="">Select Type</option>
+                            <option value="Core">Core</option>
+                            <option value="Augmentee">Augmentee</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Assigned Person</label>
+                        <select class="form-select" id="posPerson">
+                            <option value="">Unassigned</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Next Person</label>
+                        <select class="form-select" id="posNextPerson">
+                            <option value="">None</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal('addPositionModal')">Cancel</button>
+                <button class="modal-btn modal-btn-primary" onclick="savePosition()">Add Position</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Person Modal -->
+    <div class="modal-overlay" id="assignPersonModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Assign Person to Billet</h3>
+                <button class="close-modal" onclick="closeModal('assignPersonModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Billet ID</label>
+                    <input type="text" class="form-input" id="assignBilletId" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Position Name</label>
+                    <input type="text" class="form-input" id="assignPositionName" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Rank</label>
+                    <input type="text" class="form-input" id="assignRank" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Assign Person</label>
+                    <select class="form-select" id="assignPersonSelect">
+                        <option value="">Select Person</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal('assignPersonModal')">Cancel</button>
+                <button class="modal-btn modal-btn-primary" onclick="saveAssignedPerson()">Assign</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Assign Replacement Modal -->
+    <div class="modal-overlay" id="assignReplacementModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h3 class="modal-title">Assign Replacement to Billet</h3>
+                <button class="close-modal" onclick="closeModal('assignReplacementModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <label class="form-label">Billet ID</label>
+                    <input type="text" class="form-input" id="replacementBilletId" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Position Name</label>
+                    <input type="text" class="form-input" id="replacementPositionName" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Current Person</label>
+                    <input type="text" class="form-input" id="replacementCurrentPerson" readonly>
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Assign Replacement</label>
+                    <select class="form-select" id="assignReplacementSelect">
+                        <option value="">Select Person</option>
+                    </select>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary"
+                    onclick="closeModal('assignReplacementModal')">Cancel</button>
+                <button class="modal-btn modal-btn-primary" onclick="saveAssignedReplacement()">Assign</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Person Modal -->
+    <div class="modal-overlay" id="addPersonModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">Add New Person</h2>
+                <button class="close-modal" onclick="closeModal('addPersonModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">EDIPI</label>
+                        <input type="text" class="form-input" id="personEdipi" placeholder="e.g., 1234567890">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">First Name</label>
+                        <input type="text" class="form-input" id="personFName" placeholder="First name">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Last Name</label>
+                        <input type="text" class="form-input" id="personLName" placeholder="Last name">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Middle Initial</label>
+                        <input type="text" class="form-input" id="personMI" placeholder="e.g., A" maxlength="1">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Rank</label>
+                        <input type="text" class="form-input" id="personRank" placeholder="e.g., O6, E8">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Career Designator</label>
+                        <input type="text" class="form-input" id="personCareer" placeholder="e.g., 01A">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Branch</label>
+                        <select class="form-select" id="personBranch">
+                            <option value="">Select Branch</option>
+                            <option value="Army">Army</option>
+                            <option value="Navy">Navy</option>
+                            <option value="Marine Corps">Marine Corps</option>
+                            <option value="Air Force">Air Force</option>
+                            <option value="Coast Guard">Coast Guard</option>
+                            <option value="Space Force">Space Force</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Component</label>
+                        <select class="form-select" id="personComponent">
+                            <option value="">Select Component</option>
+                            <option value="Active Duty">Active Duty</option>
+                            <option value="Reserve">Reserve</option>
+                            <option value="National Guard">National Guard</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label">Report Date</label>
+                        <input type="date" class="form-input" id="personReportDate">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">Departure Date</label>
+                        <input type="date" class="form-input" id="personDepartDate">
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-secondary" onclick="closeModal('addPersonModal')">Cancel</button>
+                <button class="modal-btn modal-btn-primary" onclick="savePerson()">Add Person</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Help Modal -->
+    <div class="modal-overlay" id="helpModal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 class="modal-title">How to Use Org Chart Generator</h2>
+                <button class="close-modal" onclick="closeModal('helpModal')">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="help-section">
+                    <h3>Getting Started</h3>
+                    <p>The Org Chart Generator helps you visualize organizational hierarchies with personnel assignments and succession planning.</p>
+                </div>
+
+                <div class="help-section">
+                    <h3>Step 1: Load Your Data</h3>
+                    <p>You need two JSON files to create an org chart:</p>
+                    <ul>
+                        <li><strong>Billets (Positions):</strong> Defines the organizational structure</li>
+                        <li><strong>Personnel (People):</strong> Lists individuals and their assignments</li>
+                    </ul>
+                </div>
+
+                <div class="help-section">
+                    <h3>Step 2: Upload Files</h3>
+                    <p>Drag and drop your JSON files into the labeled dropzones, or click "Replace Data Files" to select them from your computer.</p>
+                </div>
+
+                <div class="help-section">
+                    <h3>Step 3: Explore Your Chart</h3>
+                    <p>Once loaded, use the controls to:</p>
+                    <ul>
+                        <li>Adjust display levels to show more or fewer organizational levels</li>
+                        <li>Right-click on billets to assign people, add subordinates, or manage succession</li>
+                        <li>Download the chart as a PNG image</li>
+                    </ul>
+                </div>
+
+                <div class="help-section">
+                    <h3>Sample Files</h3>
+                    <p>Get started quickly with sample data files:</p>
+                    <div class="help-downloads">
+                        <a href="sample_positions.json" download class="download-btn">Download Sample Billets</a>
+                        <a href="sample_people.json" download class="download-btn">Download Sample Personnel</a>
+                    </div>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn modal-btn-primary" onclick="closeModal('helpModal')">Got It</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="scripts.js"></script>
+</body>
+
+</html>
