@@ -4,21 +4,50 @@
     --billet-box-height: 120;
     --billet-text-padding: 5;
     --billet-connector-stroke: 2;
+    --billet-box-border-stroke: 2;
+    --billet-border-style-core: solid;
+    --billet-border-style-augmentee: solid;
 
     /* Text Positioning */
     --billet-line-spacing: 1.5;
     /* multiplier for font size to calculate line height */
 
-    /* Billet Title */
+    /* Title Font Components */
+    --billet-title-font-family: Arial;
+    --billet-title-font-size: 18;
+    --billet-title-font-bold: 1;
+    --billet-title-font-italic: 0;
+    --billet-title-font-small-caps: 0;
     --billet-text-color: #000;
-    --billet-title-font: bold 18px Arial;
 
-    /* Rank and Designator */
-    --billet-designator-font: 13px Arial;
+    /* Rank Font Components */
+    --billet-rank-font-family: Arial;
+    --billet-rank-font-size: 15;
+    --billet-rank-font-bold: 0;
+    --billet-rank-font-italic: 0;
+    --billet-rank-font-small-caps: 0;
+    --billet-rank-color: #000;
+
+    /* Person Font Components */
+    --billet-person-font-family: Arial;
+    --billet-person-font-size: 15;
+    --billet-person-font-bold: 1;
+    --billet-person-font-italic: 0;
+    --billet-person-font-small-caps: 0;
+    --billet-person-color: #000;
+
+    /* Designator Font Components */
+    --billet-designator-font-family: Arial;
+    --billet-designator-font-size: 13;
+    --billet-designator-font-bold: 0;
+    --billet-designator-font-italic: 0;
+    --billet-designator-font-small-caps: 0;
     --billet-designator-color: #000;
 
-    /* Mismatch */
-    --billet-mismatch-font: bold;
+    /* Mismatch Styling */
+    --billet-mismatch-font-bold: 1;
+    --billet-mismatch-font-italic: 0;
+    --billet-mismatch-font-small-caps: 0;
     --billet-mismatch-color: #000000;
     --billet-mismatch-highlight: rgba(189, 255, 48, 0.806);
     /* yellow highlighter */
@@ -26,9 +55,7 @@
     --billet-mismatch-highlight-padding-y: 2;
     --billet-mismatch-highlight-radius: 3;
 
-    /* Person Names */
-    --billet-rank-font: 15px Arial;
-    --billet-person-font: bold 15px Arial;
+    /* Branch Colors for Person Names */
     --billet-branch-army: #2d5016;
     --billet-branch-marines: #8b0000;
     --billet-branch-navy: #003366;
@@ -37,23 +64,29 @@
     --billet-branch-spaceforce: #742fa9;
     --billet-branch-nationalguard: #556b2f;
 
-    /* Departure */
+    /* Departure Font Components */
+    --billet-departure-font-family: Arial;
+    --billet-departure-font-size: 14;
+    --billet-departure-font-bold: 0;
+    --billet-departure-font-italic: 0;
+    --billet-departure-font-small-caps: 0;
     --billet-departure-normal: #000;
-    --billet-departure-font: 14px Arial;
     --billet-departure-warning: #fab52c;
-    --billet-departure-warning-font: bold;
     --billet-departure-urgent: #ff0000;
-    --billet-departure-urgent-font: bold;
 
-    /* Billet vacant */
-    --billet-vacant-font: bold 18px Arial;
+    /* Vacant Position Font Components */
+    --billet-vacant-font-family: Arial;
+    --billet-vacant-font-size: 18;
+    --billet-vacant-font-bold: 1;
+    --billet-vacant-font-italic: 0;
+    --billet-vacant-font-small-caps: 0;
     --billet-vacant-color: #ff0000;
 
     /* Billet Box Background and Border Colors */
     --billet-bg-normal: #ffffff;
     --billet-bg-hover: #f2f1f1;
-    --billet-border-core: #000000;
-    --billet-border-augmentee: #dbc609;
+    --billet-bg-core: #ffffff;
+    --billet-bg-augmentee: #fffef0;
     --billet-shadow-color: rgba(0, 0, 0, 0.5);
 
     /* Billet Box Triangle Colors (Augmentee Successor Indicator) */
@@ -498,9 +531,11 @@ button:disabled {
     max-width: 600px;
     width: 90%;
     max-height: 90vh;
-    overflow-y: auto;
     padding: 0;
     animation: modalSlideIn 0.3s ease-out;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
 }
 
 @keyframes modalSlideIn {
@@ -519,6 +554,10 @@ button:disabled {
     padding: 24px 28px;
     border-bottom: 1px solid #e5e7eb;
     background: linear-gradient(135deg, #f5f7fa 0%, #f9fafb 100%);
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
 }
 
 .modal-title {
@@ -530,6 +569,8 @@ button:disabled {
 
 .modal-body {
     padding: 24px 28px;
+    flex: 1;
+    overflow-y: auto;
 }
 
 .form-group {
@@ -598,6 +639,7 @@ button:disabled {
     display: flex;
     gap: 12px;
     justify-content: flex-end;
+    flex-shrink: 0;
 }
 
 .modal-btn {
@@ -1186,6 +1228,71 @@ input[type="range"]::-moz-range-thumb:hover {
 }
 
 .customizer-text-input:focus {
+    outline: none;
+    border-color: #2a5298;
+    box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+}
+
+/* Subsection title styling */
+.customizer-subsection-title {
+    font-size: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-top: 8px;
+    margin-bottom: 8px;
+    padding-left: 12px;
+    border-left: 3px solid #2a5298;
+}
+
+/* Checkbox styling */
+input[type="checkbox"].customizer-checkbox {
+    width: 18px;
+    height: 18px;
+    cursor: pointer;
+    accent-color: #2a5298;
+    border: 2px solid #d1d5db;
+    border-radius: 4px;
+    transition: all 0.2s ease;
+}
+
+input[type="checkbox"].customizer-checkbox:hover {
+    border-color: #9ca3af;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+input[type="checkbox"].customizer-checkbox:focus {
+    outline: none;
+    border-color: #2a5298;
+    box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);
+}
+
+/* Select dropdown styling */
+select.customizer-select {
+    width: 100%;
+    padding: 8px 12px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #374151;
+    background: white;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    appearance: none;
+    background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236b7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+    background-repeat: no-repeat;
+    background-position: right 8px center;
+    background-size: 18px;
+    padding-right: 32px;
+}
+
+select.customizer-select:hover {
+    border-color: #9ca3af;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+select.customizer-select:focus {
     outline: none;
     border-color: #2a5298;
     box-shadow: 0 0 0 3px rgba(42, 82, 152, 0.1);

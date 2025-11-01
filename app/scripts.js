@@ -1837,136 +1837,159 @@ class OrgChartRenderer {
     });
   }
 
+  // Helper function to build font string from components
+  buildFontString(fontFamily, fontSize, bold, italic, smallCaps) {
+    let fontString = "";
+    if (bold === "1" || bold === true) fontString += "bold ";
+    if (italic === "1" || italic === true) fontString += "italic ";
+    fontString += `${fontSize}px ${fontFamily}`;
+    // Note: small-caps is stored separately; Canvas doesn't support small-caps via font property
+    return fontString;
+  }
+
   loadStylesFromCSS() {
     const styles = getComputedStyle(document.documentElement);
 
+    // Helper to get CSS variable value
+    const getVar = (name) => styles.getPropertyValue(name).trim();
+
+    // Build font strings from components
+    const titleFont = this.buildFontString(
+      getVar("--billet-title-font-family"),
+      getVar("--billet-title-font-size"),
+      getVar("--billet-title-font-bold"),
+      getVar("--billet-title-font-italic"),
+      getVar("--billet-title-font-small-caps")
+    );
+
+    const rankFont = this.buildFontString(
+      getVar("--billet-rank-font-family"),
+      getVar("--billet-rank-font-size"),
+      getVar("--billet-rank-font-bold"),
+      getVar("--billet-rank-font-italic"),
+      getVar("--billet-rank-font-small-caps")
+    );
+
+    const personFont = this.buildFontString(
+      getVar("--billet-person-font-family"),
+      getVar("--billet-person-font-size"),
+      getVar("--billet-person-font-bold"),
+      getVar("--billet-person-font-italic"),
+      getVar("--billet-person-font-small-caps")
+    );
+
+    const designatorFont = this.buildFontString(
+      getVar("--billet-designator-font-family"),
+      getVar("--billet-designator-font-size"),
+      getVar("--billet-designator-font-bold"),
+      getVar("--billet-designator-font-italic"),
+      getVar("--billet-designator-font-small-caps")
+    );
+
+    const departureFont = this.buildFontString(
+      getVar("--billet-departure-font-family"),
+      getVar("--billet-departure-font-size"),
+      getVar("--billet-departure-font-bold"),
+      getVar("--billet-departure-font-italic"),
+      getVar("--billet-departure-font-small-caps")
+    );
+
+    const vacantFont = this.buildFontString(
+      getVar("--billet-vacant-font-family"),
+      getVar("--billet-vacant-font-size"),
+      getVar("--billet-vacant-font-bold"),
+      getVar("--billet-vacant-font-italic"),
+      getVar("--billet-vacant-font-small-caps")
+    );
+
+    // Build mismatch font modifiers
+    let mismatchFont = "";
+    if (getVar("--billet-mismatch-font-bold") === "1") mismatchFont += "bold ";
+    if (getVar("--billet-mismatch-font-italic") === "1") mismatchFont += "italic ";
+    mismatchFont = mismatchFont.trim() || "normal";
+
     return {
       // Box
-      boxWidth: parseInt(styles.getPropertyValue("--billet-box-width").trim()),
-      boxHeight: parseInt(
-        styles.getPropertyValue("--billet-box-height").trim()
-      ),
-      connectorStroke: parseInt(
-        styles.getPropertyValue("--billet-connector-stroke").trim()
-      ),
-      textPadding: parseInt(
-        styles.getPropertyValue("--billet-text-padding").trim()
-      ),
-      lineSpacing:
-        parseFloat(styles.getPropertyValue("--billet-line-spacing").trim()) ||
-        1.2,
+      boxWidth: parseInt(getVar("--billet-box-width")),
+      boxHeight: parseInt(getVar("--billet-box-height")),
+      connectorStroke: parseInt(getVar("--billet-connector-stroke")),
+      boxBorderStroke: parseInt(getVar("--billet-box-border-stroke")),
+      borderStyleCore: getVar("--billet-border-style-core"),
+      borderStyleAugmentee: getVar("--billet-border-style-augmentee"),
+      textPadding: parseInt(getVar("--billet-text-padding")),
+      lineSpacing: parseFloat(getVar("--billet-line-spacing")) || 1.2,
 
-      // Fonts
-      titleFont: styles.getPropertyValue("--billet-title-font").trim(),
-      rankFont: styles.getPropertyValue("--billet-rank-font").trim(),
-      designatorFont:
-        styles.getPropertyValue("--billet-designator-font").trim() ||
-        styles.getPropertyValue("--billet-rank-font").trim(),
-      personFont: styles.getPropertyValue("--billet-person-font").trim(),
-      vacantFont: styles.getPropertyValue("--billet-vacant-font").trim(),
-      departureFont: styles.getPropertyValue("--billet-departure-font").trim(),
-      mismatchFont:
-        styles.getPropertyValue("--billet-mismatch-font").trim() || "bold",
-      departureWarningFont:
-        styles.getPropertyValue("--billet-departure-warning-font").trim() ||
-        "bold",
-      departureUrgentFont:
-        styles.getPropertyValue("--billet-departure-urgent-font").trim() ||
-        "bold",
+      // Fonts (built from components)
+      titleFont: titleFont,
+      rankFont: rankFont,
+      designatorFont: designatorFont,
+      personFont: personFont,
+      vacantFont: vacantFont,
+      departureFont: departureFont,
+      mismatchFont: mismatchFont,
+
+      // Font style flags
+      titleFontItalic: getVar("--billet-title-font-italic") === "1",
+      titleFontSmallCaps: getVar("--billet-title-font-small-caps") === "1",
+      rankFontItalic: getVar("--billet-rank-font-italic") === "1",
+      rankFontSmallCaps: getVar("--billet-rank-font-small-caps") === "1",
+      personFontItalic: getVar("--billet-person-font-italic") === "1",
+      personFontSmallCaps: getVar("--billet-person-font-small-caps") === "1",
+      designatorFontItalic: getVar("--billet-designator-font-italic") === "1",
+      designatorFontSmallCaps: getVar("--billet-designator-font-small-caps") === "1",
+      departureFontItalic: getVar("--billet-departure-font-italic") === "1",
+      departureFontSmallCaps: getVar("--billet-departure-font-small-caps") === "1",
+      vacantFontItalic: getVar("--billet-vacant-font-italic") === "1",
+      vacantFontSmallCaps: getVar("--billet-vacant-font-small-caps") === "1",
+      mismatchFontItalic: getVar("--billet-mismatch-font-italic") === "1",
+      mismatchFontSmallCaps: getVar("--billet-mismatch-font-small-caps") === "1",
 
       // Text Colors
-      textColor: styles.getPropertyValue("--billet-text-color").trim(),
-      designatorColor:
-        styles.getPropertyValue("--billet-designator-color").trim() ||
-        styles.getPropertyValue("--billet-text-color").trim(),
-      mismatchColor: styles.getPropertyValue("--billet-mismatch-color").trim(),
-      vacantColor: styles.getPropertyValue("--billet-vacant-color").trim(),
-      departureNormal: styles
-        .getPropertyValue("--billet-departure-normal")
-        .trim(),
-      departureWarning: styles
-        .getPropertyValue("--billet-departure-warning")
-        .trim(),
-      departureUrgent: styles
-        .getPropertyValue("--billet-departure-urgent")
-        .trim(),
+      textColor: getVar("--billet-text-color"),
+      rankColor: getVar("--billet-rank-color"),
+      personColor: getVar("--billet-person-color"),
+      designatorColor: getVar("--billet-designator-color"),
+      mismatchColor: getVar("--billet-mismatch-color"),
+      vacantColor: getVar("--billet-vacant-color"),
+      departureNormal: getVar("--billet-departure-normal"),
+      departureWarning: getVar("--billet-departure-warning"),
+      departureUrgent: getVar("--billet-departure-urgent"),
 
       // Highlight Properties
-      mismatchHighlight: styles
-        .getPropertyValue("--billet-mismatch-highlight")
-        .trim(),
-      highlightPaddingX:
-        parseInt(
-          styles
-            .getPropertyValue("--billet-mismatch-highlight-padding-x")
-            .trim()
-        ) || 4,
-      highlightPaddingY:
-        parseInt(
-          styles
-            .getPropertyValue("--billet-mismatch-highlight-padding-y")
-            .trim()
-        ) || 2,
-      highlightRadius:
-        parseInt(
-          styles.getPropertyValue("--billet-mismatch-highlight-radius").trim()
-        ) || 3,
+      mismatchHighlight: getVar("--billet-mismatch-highlight"),
+      highlightPaddingX: parseInt(getVar("--billet-mismatch-highlight-padding-x")) || 4,
+      highlightPaddingY: parseInt(getVar("--billet-mismatch-highlight-padding-y")) || 2,
+      highlightRadius: parseInt(getVar("--billet-mismatch-highlight-radius")) || 3,
 
       // Box Colors
-      bgNormal: styles.getPropertyValue("--billet-bg-normal").trim(),
-      bgHover: styles.getPropertyValue("--billet-bg-hover").trim(),
-      borderCore: styles.getPropertyValue("--billet-border-core").trim(),
-      borderAugmentee: styles
-        .getPropertyValue("--billet-border-augmentee")
-        .trim(),
-      shadowColor: styles.getPropertyValue("--billet-shadow-color").trim(),
+      bgNormal: getVar("--billet-bg-normal"),
+      bgHover: getVar("--billet-bg-hover"),
+      bgCore: getVar("--billet-bg-core"),
+      bgAugmentee: getVar("--billet-bg-augmentee"),
+      shadowColor: getVar("--billet-shadow-color"),
 
       // Triangle Colors
-      triangleHasSuccessor: styles
-        .getPropertyValue("--billet-triangle-has-successor")
-        .trim(),
-      triangleNoSuccessor: styles
-        .getPropertyValue("--billet-triangle-no-successor")
-        .trim(),
+      triangleHasSuccessor: getVar("--billet-triangle-has-successor"),
+      triangleNoSuccessor: getVar("--billet-triangle-no-successor"),
 
       // Branch Colors
-      branchArmy: styles.getPropertyValue("--billet-branch-army").trim(),
-      branchMarines: styles.getPropertyValue("--billet-branch-marines").trim(),
-      branchNavy: styles.getPropertyValue("--billet-branch-navy").trim(),
-      branchAirForce: styles
-        .getPropertyValue("--billet-branch-airforce")
-        .trim(),
-      branchCoastGuard: styles
-        .getPropertyValue("--billet-branch-coastguard")
-        .trim(),
-      branchSpaceForce: styles
-        .getPropertyValue("--billet-branch-spaceforce")
-        .trim(),
-      branchNationalGuard: styles
-        .getPropertyValue("--billet-branch-nationalguard")
-        .trim(),
+      branchArmy: getVar("--billet-branch-army"),
+      branchMarines: getVar("--billet-branch-marines"),
+      branchNavy: getVar("--billet-branch-navy"),
+      branchAirForce: getVar("--billet-branch-airforce"),
+      branchCoastGuard: getVar("--billet-branch-coastguard"),
+      branchSpaceForce: getVar("--billet-branch-spaceforce"),
+      branchNationalGuard: getVar("--billet-branch-nationalguard"),
 
       // Y-offsets (convert to numbers)
-      titleOffset: parseInt(
-        styles.getPropertyValue("--billet-title-offset").trim()
-      ),
-      rankOffset: parseInt(
-        styles.getPropertyValue("--billet-rank-offset").trim()
-      ),
-      personOffset: parseInt(
-        styles.getPropertyValue("--billet-person-offset").trim()
-      ),
-      departureOffset: parseInt(
-        styles.getPropertyValue("--billet-departure-offset").trim()
-      ),
+      titleOffset: parseInt(getVar("--billet-title-offset")),
+      rankOffset: parseInt(getVar("--billet-rank-offset")),
+      personOffset: parseInt(getVar("--billet-person-offset")),
+      departureOffset: parseInt(getVar("--billet-departure-offset")),
 
       // X-offsets (convert to numbers)
-      rankXOffset: parseInt(
-        styles.getPropertyValue("--billet-rank-x-offset").trim()
-      ),
-      careerXOffset: parseInt(
-        styles.getPropertyValue("--billet-career-x-offset").trim()
-      ),
+      rankXOffset: parseInt(getVar("--billet-rank-x-offset")),
+      careerXOffset: parseInt(getVar("--billet-career-x-offset")),
     };
   }
 
@@ -2511,14 +2534,35 @@ class OrgChartRenderer {
       ctx.shadowOffsetY = 3;
     }
 
-    ctx.fillStyle = isHovered ? this.styles.bgHover : this.styles.bgNormal;
-    ctx.strokeStyle =
-      node.position.coreAugmentee === "Core"
-        ? this.styles.borderCore
-        : this.styles.borderAugmentee;
+    // Get person data and position data
+    const positionName = this.getPositionName(node.position);
+    const personData = this.people.get(node.position.person);
 
-    // Increase line width for selected positions
-    ctx.lineWidth = isSelected ? 4 : this.layout.connectorStroke;
+    // Background color: use core/augmentee distinction
+    const bgColor = node.position.coreAugmentee === "Core"
+      ? this.styles.bgCore
+      : this.styles.bgAugmentee;
+    ctx.fillStyle = isHovered ? this.styles.bgHover : bgColor;
+
+    // Border color: always use the position's branch color
+    const borderColor = this.branchColors[node.position.branch] || "#000000";
+    ctx.strokeStyle = borderColor;
+
+    // Increase line width for selected positions, otherwise use box border stroke
+    ctx.lineWidth = isSelected ? 4 : this.styles.boxBorderStroke;
+
+    // Set border style based on position type (core vs augmentee)
+    const borderStyle = node.position.coreAugmentee === "Core"
+      ? this.styles.borderStyleCore
+      : this.styles.borderStyleAugmentee;
+
+    if (borderStyle === "dashed") {
+      ctx.setLineDash([5, 5]);
+    } else if (borderStyle === "dotted") {
+      ctx.setLineDash([2, 3]);
+    } else {
+      ctx.setLineDash([]);
+    }
 
     ctx.fillRect(
       x - this.layout.boxWidth / 2,
@@ -2533,6 +2577,9 @@ class OrgChartRenderer {
       this.layout.boxHeight
     );
 
+    // Reset line dash to solid
+    ctx.setLineDash([]);
+
     // Reset shadow
     ctx.shadowColor = "transparent";
     ctx.shadowBlur = 0;
@@ -2542,9 +2589,6 @@ class OrgChartRenderer {
     // Draw text
     ctx.fillStyle = this.styles.textColor;
     ctx.textAlign = "center";
-
-    const positionName = this.getPositionName(node.position);
-    const personData = this.people.get(node.position.person);
 
     // Line 1: Position title
     ctx.font = this.styles.titleFont;
@@ -2580,7 +2624,7 @@ class OrgChartRenderer {
     }
     ctx.fillStyle = rankMismatch
       ? this.styles.mismatchColor
-      : this.styles.textColor;
+      : this.styles.rankColor;
     ctx.fillText(
       node.position.rank,
       x + this.styles.rankXOffset,
@@ -3021,6 +3065,12 @@ function render() {
 
 // ==================== STYLE CUSTOMIZER FUNCTIONS ====================
 
+// List of available fonts for dropdowns
+const AVAILABLE_FONTS = [
+  "Arial", "Georgia", "Times New Roman", "Courier New", "Verdana",
+  "Trebuchet MS", "Comic Sans MS", "Impact", "Palatino"
+];
+
 // CSS variable definitions with user-friendly names and types
 const CSS_VARIABLES = {
   "Box Properties": [
@@ -3028,18 +3078,89 @@ const CSS_VARIABLES = {
     { key: "--billet-box-height", label: "Box Height", type: "range", min: 60, max: 200, unit: "px" },
     { key: "--billet-text-padding", label: "Text Padding", type: "range", min: 0, max: 20, unit: "px" },
     { key: "--billet-connector-stroke", label: "Connector Stroke", type: "range", min: 1, max: 5, unit: "px" },
+    { key: "--billet-box-border-stroke", label: "Box Border Stroke", type: "range", min: 1, max: 5, unit: "px" },
+    { type: "subsection-title", label: "Border Styles (Optional)" },
+    { key: "--billet-border-style-core", label: "Core Position Border", type: "select", options: ["solid", "dashed", "dotted"] },
+    { key: "--billet-border-style-augmentee", label: "Augmentee Border", type: "select", options: ["solid", "dashed", "dotted"] },
   ],
-  "Text Styling": [
-    { key: "--billet-line-spacing", label: "Line Spacing", type: "range", min: 0.5, max: 3, step: 0.1, unit: "multiplier" },
-    { key: "--billet-text-color", label: "Title Text Color", type: "color" },
-    { key: "--billet-designator-color", label: "Designator Text Color", type: "color" },
-    { key: "--billet-person-font", label: "Person Font", type: "text" },
-    { key: "--billet-rank-font", label: "Rank Font", type: "text" },
+  "Title Text": [
+    { type: "subsection-title", label: "Font" },
+    { key: "--billet-title-font-family", label: "Font Family", type: "select", options: AVAILABLE_FONTS },
+    { key: "--billet-title-font-size", label: "Font Size", type: "range", min: 10, max: 32, unit: "px" },
+    { type: "subsection-title", label: "Styles" },
+    { key: "--billet-title-font-bold", label: "Bold", type: "checkbox" },
+    { key: "--billet-title-font-italic", label: "Italic", type: "checkbox" },
+    { key: "--billet-title-font-small-caps", label: "Small Caps", type: "checkbox" },
+    { type: "subsection-title", label: "Color" },
+    { key: "--billet-text-color", label: "Text Color", type: "color" },
+  ],
+  "Rank Text": [
+    { type: "subsection-title", label: "Font" },
+    { key: "--billet-rank-font-family", label: "Font Family", type: "select", options: AVAILABLE_FONTS },
+    { key: "--billet-rank-font-size", label: "Font Size", type: "range", min: 10, max: 32, unit: "px" },
+    { type: "subsection-title", label: "Styles" },
+    { key: "--billet-rank-font-bold", label: "Bold", type: "checkbox" },
+    { key: "--billet-rank-font-italic", label: "Italic", type: "checkbox" },
+    { key: "--billet-rank-font-small-caps", label: "Small Caps", type: "checkbox" },
+    { type: "subsection-title", label: "Color" },
+    { key: "--billet-rank-color", label: "Text Color", type: "color" },
+  ],
+  "Person Name Text": [
+    { type: "subsection-title", label: "Font" },
+    { key: "--billet-person-font-family", label: "Font Family", type: "select", options: AVAILABLE_FONTS },
+    { key: "--billet-person-font-size", label: "Font Size", type: "range", min: 10, max: 32, unit: "px" },
+    { type: "subsection-title", label: "Styles" },
+    { key: "--billet-person-font-bold", label: "Bold", type: "checkbox" },
+    { key: "--billet-person-font-italic", label: "Italic", type: "checkbox" },
+    { key: "--billet-person-font-small-caps", label: "Underline", type: "checkbox" },
+    { type: "subsection-title", label: "Color" },
+    { key: "--billet-person-color", label: "Text Color", type: "color" },
+  ],
+  "Designator Text": [
+    { type: "subsection-title", label: "Font" },
+    { key: "--billet-designator-font-family", label: "Font Family", type: "select", options: AVAILABLE_FONTS },
+    { key: "--billet-designator-font-size", label: "Font Size", type: "range", min: 10, max: 32, unit: "px" },
+    { type: "subsection-title", label: "Styles" },
+    { key: "--billet-designator-font-bold", label: "Bold", type: "checkbox" },
+    { key: "--billet-designator-font-italic", label: "Italic", type: "checkbox" },
+    { key: "--billet-designator-font-small-caps", label: "Underline", type: "checkbox" },
+    { type: "subsection-title", label: "Color" },
+    { key: "--billet-designator-color", label: "Text Color", type: "color" },
+  ],
+  "Departure Text": [
+    { type: "subsection-title", label: "Font" },
+    { key: "--billet-departure-font-family", label: "Font Family", type: "select", options: AVAILABLE_FONTS },
+    { key: "--billet-departure-font-size", label: "Font Size", type: "range", min: 10, max: 32, unit: "px" },
+    { type: "subsection-title", label: "Styles" },
+    { key: "--billet-departure-font-bold", label: "Bold", type: "checkbox" },
+    { key: "--billet-departure-font-italic", label: "Italic", type: "checkbox" },
+    { key: "--billet-departure-font-small-caps", label: "Underline", type: "checkbox" },
+    { type: "subsection-title", label: "Colors" },
+    { key: "--billet-departure-normal", label: "Normal Color", type: "color" },
+    { key: "--billet-departure-warning", label: "Warning Color (31-60 days)", type: "color" },
+    { key: "--billet-departure-urgent", label: "Urgent Color (≤30 days)", type: "color" },
+  ],
+  "Vacant Position Text": [
+    { type: "subsection-title", label: "Font" },
+    { key: "--billet-vacant-font-family", label: "Font Family", type: "select", options: AVAILABLE_FONTS },
+    { key: "--billet-vacant-font-size", label: "Font Size", type: "range", min: 10, max: 32, unit: "px" },
+    { type: "subsection-title", label: "Styles" },
+    { key: "--billet-vacant-font-bold", label: "Bold", type: "checkbox" },
+    { key: "--billet-vacant-font-italic", label: "Italic", type: "checkbox" },
+    { key: "--billet-vacant-font-underline", label: "Underline", type: "checkbox" },
+    { type: "subsection-title", label: "Color" },
+    { key: "--billet-vacant-color", label: "Text Color", type: "color" },
   ],
   "Mismatch Styling": [
-    { key: "--billet-mismatch-color", label: "Mismatch Text Color", type: "color" },
-    { key: "--billet-mismatch-highlight", label: "Mismatch Highlight", type: "color" },
+    { type: "subsection-title", label: "Font Styles" },
+    { key: "--billet-mismatch-font-bold", label: "Bold", type: "checkbox" },
+    { key: "--billet-mismatch-font-italic", label: "Italic", type: "checkbox" },
+    { key: "--billet-mismatch-font-underline", label: "Underline", type: "checkbox" },
+    { type: "subsection-title", label: "Colors" },
+    { key: "--billet-mismatch-color", label: "Text Color", type: "color" },
+    { key: "--billet-mismatch-highlight", label: "Highlight Color", type: "color" },
     { key: "--billet-mismatch-highlight-padding-x", label: "Highlight Padding X", type: "range", min: 0, max: 10, unit: "px" },
+    { key: "--billet-mismatch-highlight-padding-y", label: "Highlight Padding Y", type: "range", min: 0, max: 10, unit: "px" },
     { key: "--billet-mismatch-highlight-radius", label: "Highlight Border Radius", type: "range", min: 0, max: 10, unit: "px" },
   ],
   "Branch Colors": [
@@ -3051,16 +3172,12 @@ const CSS_VARIABLES = {
     { key: "--billet-branch-spaceforce", label: "Space Force Color", type: "color" },
     { key: "--billet-branch-nationalguard", label: "National Guard Color", type: "color" },
   ],
-  "Departure Warnings": [
-    { key: "--billet-departure-warning", label: "Warning Color (31-60 days)", type: "color" },
-    { key: "--billet-departure-urgent", label: "Urgent Color (≤30 days)", type: "color" },
-  ],
-  "Box Colors & Borders": [
-    { key: "--billet-bg-normal", label: "Background Color", type: "color" },
+  "Box Colors & Backgrounds": [
+    { key: "--billet-bg-normal", label: "Background Color (Default)", type: "color" },
     { key: "--billet-bg-hover", label: "Hover Background", type: "color" },
-    { key: "--billet-border-core", label: "Core Position Border", type: "color" },
-    { key: "--billet-border-augmentee", label: "Augmentee Border", type: "color" },
-    { key: "--billet-vacant-color", label: "Vacant Position Color", type: "color" },
+    { type: "subsection-title", label: "Core vs Augmentee" },
+    { key: "--billet-bg-core", label: "Core Position Background", type: "color" },
+    { key: "--billet-bg-augmentee", label: "Augmentee Background", type: "color" },
   ],
   "Status Indicators": [
     { key: "--billet-triangle-has-successor", label: "Has Successor Color", type: "color" },
@@ -3073,6 +3190,9 @@ const CSS_VARIABLES = {
     { key: "--billet-departure-offset", label: "Departure Y Offset", type: "range", min: 0, max: 60, unit: "px" },
     { key: "--billet-rank-x-offset", label: "Rank X Offset", type: "range", min: -50, max: 10, unit: "px" },
     { key: "--billet-career-x-offset", label: "Career X Offset", type: "range", min: -10, max: 50, unit: "px" },
+  ],
+  "Text Spacing": [
+    { key: "--billet-line-spacing", label: "Line Spacing", type: "range", min: 0.5, max: 3, step: 0.1, unit: "multiplier" },
   ],
 };
 
@@ -3095,6 +3215,12 @@ function generateCustomizerForm() {
     html += `<div class="customizer-section-title">${section}</div>`;
 
     for (const variable of variables) {
+      // Handle subsection titles
+      if (variable.type === "subsection-title") {
+        html += `<div class="customizer-subsection-title">${variable.label}</div>`;
+        continue;
+      }
+
       const currentValue = getCSSVariable(variable.key);
       const id = `customizer-${variable.key}`;
 
@@ -3121,6 +3247,20 @@ function generateCustomizerForm() {
       } else if (variable.type === "text") {
         html += `<div class="customizer-control">`;
         html += `<input type="text" id="${id}" class="customizer-text-input" value="${currentValue}" data-var="${variable.key}">`;
+        html += `</div>`;
+      } else if (variable.type === "checkbox") {
+        const isChecked = currentValue === "1" || currentValue === "true" ? "checked" : "";
+        html += `<div class="customizer-control">`;
+        html += `<input type="checkbox" id="${id}" class="customizer-checkbox" ${isChecked} data-var="${variable.key}">`;
+        html += `</div>`;
+      } else if (variable.type === "select") {
+        html += `<div class="customizer-control">`;
+        html += `<select id="${id}" class="customizer-select" data-var="${variable.key}">`;
+        for (const option of variable.options) {
+          const selected = currentValue === option ? "selected" : "";
+          html += `<option value="${option}" ${selected}>${option}</option>`;
+        }
+        html += `</select>`;
         html += `</div>`;
       }
 
@@ -3156,6 +3296,12 @@ function initializeStyleCustomizer() {
 
 // Attach event listeners to customizer inputs
 function attachCustomizerEventListeners() {
+  const renderChart = () => {
+    if (canvas && ctx && positionsData.length > 0 && peopleData.length > 0) {
+      render();
+    }
+  };
+
   // Color inputs
   document.querySelectorAll('input[type="color"][data-var]').forEach(input => {
     input.addEventListener("input", (e) => {
@@ -3171,11 +3317,7 @@ function attachCustomizerEventListeners() {
 
       // Save to localStorage
       saveCustomizationsToStorage();
-
-      // Re-render if chart is loaded
-      if (canvas && ctx && positionsData.length > 0 && peopleData.length > 0) {
-        render();
-      }
+      renderChart();
     });
   });
 
@@ -3194,11 +3336,7 @@ function attachCustomizerEventListeners() {
 
       // Save to localStorage
       saveCustomizationsToStorage();
-
-      // Re-render if chart is loaded
-      if (canvas && ctx && positionsData.length > 0 && peopleData.length > 0) {
-        render();
-      }
+      renderChart();
     });
   });
 
@@ -3211,11 +3349,33 @@ function attachCustomizerEventListeners() {
 
       // Save to localStorage
       saveCustomizationsToStorage();
+      renderChart();
+    });
+  });
 
-      // Re-render if chart is loaded
-      if (canvas && ctx && positionsData.length > 0 && peopleData.length > 0) {
-        render();
-      }
+  // Checkbox inputs
+  document.querySelectorAll('input[type="checkbox"].customizer-checkbox[data-var]').forEach(input => {
+    input.addEventListener("change", (e) => {
+      const varName = e.target.dataset.var;
+      const value = e.target.checked ? "1" : "0";
+      setCSSVariable(varName, value);
+
+      // Save to localStorage
+      saveCustomizationsToStorage();
+      renderChart();
+    });
+  });
+
+  // Select inputs
+  document.querySelectorAll('select.customizer-select[data-var]').forEach(input => {
+    input.addEventListener("change", (e) => {
+      const varName = e.target.dataset.var;
+      const value = e.target.value;
+      setCSSVariable(varName, value);
+
+      // Save to localStorage
+      saveCustomizationsToStorage();
+      renderChart();
     });
   });
 }
@@ -3226,7 +3386,14 @@ function saveCustomizationsToStorage() {
 
   document.querySelectorAll('[data-var]').forEach(input => {
     const varName = input.dataset.var;
-    const value = input.type === "color" ? input.value : input.value;
+    let value;
+
+    if (input.type === "checkbox") {
+      value = input.checked ? "1" : "0";
+    } else {
+      value = input.value;
+    }
+
     customizations[varName] = value;
   });
 
@@ -3248,16 +3415,16 @@ function loadCustomizationsFromStorage() {
       // Update input values
       const input = document.querySelector(`[data-var="${varName}"]`);
       if (input) {
-        input.value = value;
+        if (input.type === "checkbox") {
+          input.checked = value === "1" || value === "true";
+        } else {
+          input.value = value;
+        }
 
-        // Update value display
+        // Update value display for color inputs
         const valueDisplay = document.getElementById(`${input.id}-value`);
-        if (valueDisplay) {
-          if (input.type === "color") {
-            valueDisplay.textContent = value.toUpperCase();
-          } else {
-            valueDisplay.textContent = value;
-          }
+        if (valueDisplay && input.type === "color") {
+          valueDisplay.textContent = value.toUpperCase();
         }
       }
     }
@@ -3276,19 +3443,56 @@ function resetThemeToDefaults() {
     "--billet-box-height": "120",
     "--billet-text-padding": "5",
     "--billet-connector-stroke": "2",
+    "--billet-box-border-stroke": "2",
+    "--billet-border-style-core": "solid",
+    "--billet-border-style-augmentee": "solid",
     "--billet-line-spacing": "1.5",
+    "--billet-title-font-family": "Arial",
+    "--billet-title-font-size": "18",
+    "--billet-title-font-bold": "1",
+    "--billet-title-font-italic": "0",
+    "--billet-title-font-underline": "0",
     "--billet-text-color": "#000",
-    "--billet-title-font": "bold 18px Arial",
-    "--billet-designator-font": "13px Arial",
+    "--billet-rank-font-family": "Arial",
+    "--billet-rank-font-size": "15",
+    "--billet-rank-font-bold": "0",
+    "--billet-rank-font-italic": "0",
+    "--billet-rank-font-underline": "0",
+    "--billet-rank-color": "#000",
+    "--billet-person-font-family": "Arial",
+    "--billet-person-font-size": "15",
+    "--billet-person-font-bold": "1",
+    "--billet-person-font-italic": "0",
+    "--billet-person-font-small-caps": "0",
+    "--billet-person-color": "#000",
+    "--billet-designator-font-family": "Arial",
+    "--billet-designator-font-size": "13",
+    "--billet-designator-font-bold": "0",
+    "--billet-designator-font-italic": "0",
+    "--billet-designator-font-small-caps": "0",
     "--billet-designator-color": "#000",
-    "--billet-mismatch-font": "bold",
+    "--billet-mismatch-font-bold": "1",
+    "--billet-mismatch-font-italic": "0",
+    "--billet-mismatch-font-underline": "0",
     "--billet-mismatch-color": "#000000",
     "--billet-mismatch-highlight": "rgba(189, 255, 48, 0.806)",
     "--billet-mismatch-highlight-padding-x": "4",
     "--billet-mismatch-highlight-padding-y": "2",
     "--billet-mismatch-highlight-radius": "3",
-    "--billet-rank-font": "15px Arial",
-    "--billet-person-font": "bold 15px Arial",
+    "--billet-departure-font-family": "Arial",
+    "--billet-departure-font-size": "14",
+    "--billet-departure-font-bold": "0",
+    "--billet-departure-font-italic": "0",
+    "--billet-departure-font-small-caps": "0",
+    "--billet-departure-normal": "#000",
+    "--billet-departure-warning": "#fab52c",
+    "--billet-departure-urgent": "#ff0000",
+    "--billet-vacant-font-family": "Arial",
+    "--billet-vacant-font-size": "18",
+    "--billet-vacant-font-bold": "1",
+    "--billet-vacant-font-italic": "0",
+    "--billet-vacant-font-underline": "0",
+    "--billet-vacant-color": "#ff0000",
     "--billet-branch-army": "#2d5016",
     "--billet-branch-marines": "#8b0000",
     "--billet-branch-navy": "#003366",
@@ -3296,18 +3500,10 @@ function resetThemeToDefaults() {
     "--billet-branch-coastguard": "#c41e3a",
     "--billet-branch-spaceforce": "#742fa9",
     "--billet-branch-nationalguard": "#556b2f",
-    "--billet-departure-normal": "#000",
-    "--billet-departure-font": "14px Arial",
-    "--billet-departure-warning": "#fab52c",
-    "--billet-departure-warning-font": "bold",
-    "--billet-departure-urgent": "#ff0000",
-    "--billet-departure-urgent-font": "bold",
-    "--billet-vacant-font": "bold 18px Arial",
-    "--billet-vacant-color": "#ff0000",
     "--billet-bg-normal": "#ffffff",
     "--billet-bg-hover": "#f2f1f1",
-    "--billet-border-core": "#000000",
-    "--billet-border-augmentee": "#dbc609",
+    "--billet-bg-core": "#ffffff",
+    "--billet-bg-augmentee": "#fffef0",
     "--billet-shadow-color": "rgba(0, 0, 0, 0.5)",
     "--billet-triangle-has-successor": "#03d203",
     "--billet-triangle-no-successor": "#ff9500",
